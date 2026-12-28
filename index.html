@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bambule Shop</title>
+<meta name="description" content="Bambule: Ersatzteile und eigene Ideen aus dem 3D-Drucker, nach deinen Massen.">
+<meta property="og:title" content="Bambule Shop">
+<meta property="og:description" content="Ersatzteile und eigene Ideen aus dem 3D-Drucker, nach deinen Massen.">
+<meta name="theme-color" content="#c8f7a1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23c10f24'/%3E%3Cpath d='M9 6h9a5 5 0 0 1 3 9 5.500 5.500 0 0 1-2 11H9z' fill='%23c8f7a1'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Plan: zwei Farbflächen, sonst nichts. Start = geteilter Bildschirm, danach eine Frage pro Ansicht. */
+:root{color-scheme:light;--gruen:#c8f7a1;--hell:#e8fdd6;--rot:#c10f24;--tief:#8c0716;
+--display:"Anybody","Arial Black",sans-serif;--body:"Onest",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--gruen);color:var(--rot);font:400 17px/1.5 var(--body)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:850;font-stretch:125%;line-height:1;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:3px solid var(--tief);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#start{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr 1.25fr}
+#start h1{font-size:clamp(30px,11.5vw,170px);font-weight:900;font-stretch:150%;letter-spacing:-.045em;padding:18px 16px 12px;white-space:nowrap}
+.tor{position:relative;overflow:hidden;padding:20px 18px;display:flex;flex-direction:column;justify-content:space-between;min-height:220px;transition:padding .2s}
+.tor h2{font-size:clamp(34px,10vw,84px);letter-spacing:-.03em}
+.tor p{font-weight:600;max-width:15ch;position:relative}
+.tor.a{background:var(--hell)}
+.tor.b{background:var(--rot);color:var(--gruen)}
+.tor.b:focus-visible{outline-color:var(--gruen);outline-offset:-6px}
+.tor:hover{padding-left:28px}
+.tor .q{position:absolute;right:18px;bottom:18px;display:grid;grid-template-columns:repeat(2,46px);gap:6px}
+.tor .q i{aspect-ratio:1;background:var(--gruen)}
+.tor .q i:nth-child(2){background:var(--rot)}
+.tor canvas{position:absolute;right:0;bottom:0;width:210px;height:240px}
+@media (min-width:760px){#start{grid-template-rows:auto 1fr;grid-template-columns:repeat(2,minmax(0,1fr))}#start h1{grid-column:1/-1}.tor canvas{width:340px;height:390px}.tor .q{grid-template-columns:repeat(2,96px)}}
+</style>
+<main id="start" class="ansicht">
+  <h1>BAMBULE</h1>
+  <button class="tor a" data-geh="shop"><h2>Shop</h2><p>Fertige Modelle aus dem 3D-Drucker</p><span class="q" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+  <button class="tor b" data-geh="farbe"><canvas id="vase1" aria-hidden="true"></canvas><h2>Eigen&shy;design</h2><p>Deine Idee, nach deinen Massen gedruckt</p></button>
+</main>
+
+<style>
+.kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;max-width:760px;margin:0 auto}
+.kopf button{min-height:44px;font-weight:800}
+.kopf .logo{font-family:var(--display);font-weight:900;font-stretch:150%;letter-spacing:-.04em;font-size:20px}
+.balken{display:flex;gap:5px;padding:0 16px;max-width:760px;margin:0 auto}
+.balken i{height:6px;flex:1;background:var(--rot);opacity:.2}
+.balken i.an{opacity:1}
+.seite{max-width:760px;margin:0 auto;padding:26px 16px 120px}
+.seite h2{font-stretch:100%;font-size:clamp(30px,9.4vw,60px);letter-spacing:-.03em;margin-bottom:10px}
+.seite .lead{max-width:44ch;margin-bottom:22px}
+.fuss{position:fixed;left:0;right:0;bottom:0;background:var(--gruen);padding:10px 16px 16px;z-index:5}
+.fuss div{max-width:728px;margin:0 auto}
+.gross{display:block;width:100%;background:var(--rot);color:var(--gruen);font-weight:800;font-size:18px;min-height:58px;padding:0 20px;text-align:center}
+.gross:disabled{background:transparent;color:var(--rot);box-shadow:inset 0 0 0 2px var(--rot);opacity:.65;cursor:default}
+.meldung{font-weight:600;margin-top:12px;min-height:1.5em}
+</style>
+<div id="rahmen" hidden>
+  <header class="kopf"><button id="zurueck">← Zurück</button><button class="logo" data-geh="start" aria-label="Zur Startseite">BAMBULE</button></header>
+  <div class="balken" id="balken" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<style>
+.raster{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:620px){.raster{grid-template-columns:repeat(3,1fr)}}
+.raster>*{aspect-ratio:1;background:var(--hell);display:flex;align-items:flex-end;padding:12px;font-weight:800;position:relative;overflow:hidden}
+.raster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.raster button span{position:relative;background:var(--rot);color:var(--gruen);padding:3px 8px}
+.raster .leer:nth-child(3n+2){background:color-mix(in srgb,var(--gruen) 60%,#fff)}
+.weiter{margin-top:22px;font-weight:800;text-decoration:underline;text-underline-offset:4px;min-height:44px}
+</style>
+  <section id="shop" class="seite ansicht">
+    <h2>Shop</h2>
+    <p class="lead" id="shopText"></p>
+    <div class="raster" id="raster"></div>
+    <button class="weiter" data-geh="farbe">Lieber etwas Eigenes drucken lassen</button>
+  </section>
+
+<style>
+.farbwahl{display:grid;grid-template-columns:1fr;gap:18px}
+#vase2{width:100%;height:270px;background:var(--hell);display:block}
+.farben{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;padding:4px;align-content:center}
+.farben button{border-radius:50%}
+.farben i{display:block;aspect-ratio:1;border-radius:50%;border:1px solid rgba(140,7,22,.35)}
+.farben [aria-pressed="true"] i{outline:4px solid var(--rot);outline-offset:2px}
+@media (min-width:620px){.farben{grid-template-columns:repeat(3,1fr);gap:24px;padding:12px}.farbwahl{grid-template-columns:1fr 1fr}#vase2{height:100%;min-height:320px}}
+</style>
+  <section id="farbe" class="seite ansicht">
+    <h2>Welche Farbe?</h2>
+    <p class="lead">Tippe eine Farbe an, die Vase zeigt sie dir gedruckt.</p>
+    <div class="farbwahl"><canvas id="vase2" role="img" aria-label="Gedruckte Vase in der gewählten Farbe"></canvas><div class="farben" id="farben"></div></div>
+  </section>
+
+<style>
+.ablage{display:grid;place-items:center;text-align:center;background:var(--hell);border:3px dashed var(--rot);min-height:170px;padding:20px;font-weight:800;font-size:19px;cursor:pointer}
+.ablage small{display:block;font-weight:400;font-size:15px}
+.ablage:focus-within{outline:3px solid var(--tief);outline-offset:3px}
+.ablage input{position:absolute;opacity:0;width:1px;height:1px}
+.fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.fotos div{position:relative;aspect-ratio:1}
+.fotos img{width:100%;height:100%;object-fit:cover;display:block}
+.fotos button{position:absolute;top:0;right:0;background:var(--rot);color:var(--gruen);width:36px;height:36px;text-align:center;font-weight:800}
+</style>
+  <section id="bilder" class="seite ansicht">
+    <h2>Zeig deine Idee</h2>
+    <p class="lead">Foto, Skizze oder Screenshot. Bis zu 4 Bilder. Am besten eins gerade von vorne, darauf misst du gleich.</p>
+    <label class="ablage"><span>Bilder auswählen<small>JPG, PNG oder direkt mit der Kamera</small></span><input type="file" id="datei" accept="image/*" multiple></label>
+    <div class="fotos" id="fotos"></div>
+    <p class="meldung" id="bildMeldung" role="status"></p>
+  </section>
+
+<style>
+#mess{display:block;width:100%;background:var(--hell);touch-action:none;cursor:crosshair}
+.wahl{display:flex;gap:8px;margin:10px 0}
+.wahl button{width:54px;height:54px;opacity:.55}
+.wahl button[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 3px var(--rot)}
+.wahl img{width:100%;height:100%;object-fit:cover;display:block}
+.masse{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.feld{font-weight:800;font-size:14px;display:block}
+.feld input,.feld textarea{display:block;width:100%;margin-top:5px;background:var(--hell);border:0;border-bottom:3px solid var(--rot);border-radius:0;padding:12px;font-size:20px;font-weight:600}
+.feld textarea{font-size:17px;font-weight:400;min-height:170px;resize:vertical}
+.feld input::placeholder,.feld textarea::placeholder{color:var(--rot);opacity:.6}
+</style>
+  <section id="masse" class="seite ansicht">
+    <h2>Wie gross?</h2>
+    <p class="lead">Zieh die zwei Punkte an die Ecken deines Teils. Dann Masse eintippen, das Lineal passt sich an.</p>
+    <canvas id="mess" role="img" aria-label="Dein Bild mit Lineal für Breite und Höhe"></canvas>
+    <div class="wahl" id="wahl"></div>
+    <div class="masse">
+      <label class="feld">Breite (cm)<input id="mb" inputmode="decimal" autocomplete="off" placeholder="z.B. 12"></label>
+      <label class="feld">Höhe (cm)<input id="mh" inputmode="decimal" autocomplete="off" placeholder="z.B. 8"></label>
+      <label class="feld">Tiefe (cm)<input id="mt" inputmode="decimal" autocomplete="off" placeholder="z.B. 5"></label>
+    </div>
+    <p class="meldung" id="massMeldung" role="status"></p>
+  </section>
+
+  <section id="beschreibung" class="seite ansicht">
+    <h2>Erzähl mir mehr</h2>
+    <p class="lead">Wofür ist es? Was muss es aushalten? Soll ein Name drauf?</p>
+    <label class="feld">Beschreibung<textarea id="text" maxlength="400" placeholder="z.B. Halter für meine Kopfhörer, wird an den Tisch geschraubt"></textarea></label>
+    <p id="zeichen" style="font-size:14px;margin:6px 0 18px"></p>
+    <label class="feld" style="max-width:160px">Anzahl<input id="anzahl" inputmode="numeric" autocomplete="off" value="1"></label>
+  </section>
+
+<style>
+#karte{display:block;width:100%;max-width:460px;margin:0 auto 22px;-webkit-touch-callout:default;user-select:auto}
+.tipp{font-weight:800;font-size:19px;line-height:1.4}
+.privat{background:var(--hell);padding:14px;margin-top:18px;font-size:15px}
+</style>
+  <section id="absenden" class="seite ansicht">
+    <h2>Alles auf einem Bild</h2>
+    <p class="lead">Schick dieses Bild an Bambule, dann ist alles dabei.</p>
+    <img id="karte" alt="Auftragskarte mit deinen Angaben">
+    <button class="gross" id="bildKopieren">Bild kopieren</button>
+    <p class="meldung" id="kopMeldung" role="status"></p>
+    <p class="tipp">Füge das Bild auf Instagram im Chat mit @bambule_3 ein und schick es ab.</p>
+    <p style="margin-top:10px">Du bekommst einen Preis, bevor gedruckt wird.</p>
+    <p class="privat">Diese Seite speichert nichts. Dein Bild sieht nur Bambule, sobald du es im Chat abschickst.</p>
+  </section>
+
+  <div class="fuss" id="fuss"><div><button class="gross" id="weiter">Weiter</button></div></div>
+</div>
+
+<script>
+/* ===== Hier anpassen ===== */
+const MODELLE=[ // fertige Modelle, z.B. {id:"vase",name:"Vase",preis:"CHF 15",bild:"vase.jpg"}
+];
+const FARBEN=[["Rot","#d2202f"],["Grün","#35b04a"],["Schwarz","#1d1d1f"],["Weiss","#f6f6f2"],["Gelb","#f7cf1d"],["Dunkelgrün","#14532d"],["Hellblau","#7cc4ee"],["Magenta","#d6177f"],["Cyan","#00aeda"]];
+/* ========================= */
+const $=i=>document.getElementById(i);
+const EIGEN=["farbe","bilder","masse","beschreibung","absenden"],KAUF=["farbe","beschreibung","absenden"];
+let S={farbe:null,modell:null,text:"",anzahl:"1",b:"",h:"",t:"",mess:0};
+let fotos=[]; // {img,url,box:[x0,y0,x1,y1] in 0..1}
+const modell=()=>MODELLE.find(m=>m.id===S.modell);
+const ablauf=()=>modell()?KAUF:EIGEN;
+const zahl=s=>{const n=parseFloat(String(s).replace(",","."));return n>0&&n<1000?n:0};
+const cm=n=>String(Math.round(n*100)/100).replace(".",",");
+
+/* Navigation */
+function erlaubt(v){
+  if(v==="start"||v==="shop"||v==="farbe")return v;
+  const f=ablauf();if(!f.includes(v))return "start";
+  if(!S.farbe)return "farbe";
+  if(!modell()){if(v!=="bilder"&&!fotos.length)return "bilder";if((v==="beschreibung"||v==="absenden")&&!(zahl(S.b)&&zahl(S.h)))return "masse"}
+  if(v==="absenden"&&!S.text.trim()&&!modell())return "beschreibung";
+  return v;
+}
+let jetzt="start";
+function zeig(){
+  const v=erlaubt(location.hash.slice(1)||"start");jetzt=v;
+  document.querySelectorAll(".ansicht").forEach(e=>e.hidden=e.id!==v);
+  $("rahmen").hidden=v==="start";
+  const f=ablauf(),i=f.indexOf(v);
+  $("balken").hidden=i<0;
+  $("balken").innerHTML=f.map((_,k)=>`<i class="${k<=i?"an":""}"></i>`).join("");
+  $("fuss").hidden=i<0||v==="absenden";
+  if(v==="masse"){wahlZeigen();messen()}
+  if(v==="absenden")karteBauen();
+  pruefen();scrollTo(0,0);vasen();logoPassen();
+}
+function geh(v){if(location.hash.slice(1)===v)zeig();else location.hash=v}
+addEventListener("hashchange",zeig);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-geh]");if(!b)return;if(b.dataset.geh==="farbe")S.modell=null;geh(b.dataset.geh)});
+$("zurueck").onclick=()=>{const f=ablauf(),i=f.indexOf(jetzt);geh(i>0?f[i-1]:i===0&&modell()?"shop":"start")};
+$("weiter").onclick=()=>{
+  const f=ablauf();geh(f[f.indexOf(jetzt)+1]);
+};
+function pruefen(){
+  const w=$("weiter");let ok=true,t="Weiter";
+  if(jetzt==="farbe"){ok=!!S.farbe;t=ok?"Weiter":"Wähle eine Farbe"}
+  if(jetzt==="bilder"){ok=fotos.length>0;t=ok?"Weiter zu den Massen":"Wähle mindestens ein Bild"}
+  if(jetzt==="masse"){ok=!!(zahl(S.b)&&zahl(S.h));t=ok?"Weiter":"Breite und Höhe eintragen"}
+  if(jetzt==="beschreibung"){ok=!!S.text.trim()||!!modell();t=ok?"Auftragskarte erstellen":"Schreib kurz, was es ist"}
+  w.disabled=!ok;w.textContent=t;
+}
+
+/* Shop */
+function shopBauen(){
+  const r=$("raster");r.textContent="";
+  $("shopText").textContent=MODELLE.length?"Tippe ein Modell an und wähle deine Farbe.":"Die ersten Modelle sind noch in Arbeit. Hier erscheinen sie bald.";
+  if(!MODELLE.length){for(let i=0;i<6;i++){const d=document.createElement("div");d.className="leer";d.textContent="Kommt bald";r.append(d)}return}
+  MODELLE.forEach(m=>{const b=document.createElement("button"),i=new Image,s=document.createElement("span");i.src=m.bild;i.alt="";s.textContent=m.name+(m.preis?" · "+m.preis:"");b.append(i,s);b.onclick=()=>{S.modell=m.id;geh("farbe")};r.append(b)});
+}
+
+/* Vase: Schicht für Schicht */
+function vase(c,hex,phase,anteil){
+  const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  const d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  const n=46,H=h*.72,R=Math.min(w*.3,h*.27),y0=h*.88,p=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  for(let i=0;i<n*anteil;i++){
+    const u=i/n,r=R*(.72+.34*Math.sin(u*4.4+.35)),y=y0-u*H;
+    g.beginPath();
+    for(let a=0;a<=72;a++){const t=a/72*Math.PI*2,k=r*(1+.09*Math.cos(6*(t+phase+u*1.5)));g.lineTo(w/2+k*Math.cos(t),y+k*Math.sin(t)*.3)}
+    g.closePath();
+    const f=i%2?1:.86,gr=g.createLinearGradient(w/2-R,0,w/2+R,0),col=m=>`rgb(${p.map(x=>Math.min(255,Math.round(x*m*f+(m>1?14:0)))).join()})`;
+    gr.addColorStop(0,col(.62));gr.addColorStop(.35,col(1.08));gr.addColorStop(1,col(.55));
+    g.fillStyle=gr;g.fill();
+  }
+}
+const ruhig=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let lauf=0,t0=0;
+function vasen(){
+  cancelAnimationFrame(lauf);t0=performance.now();
+  const c=jetzt==="start"?$("vase1"):jetzt==="farbe"?$("vase2"):null;if(!c)return;
+  const bild=t=>{
+    const hex=jetzt==="start"?"#c8f7a1":(FARBEN.find(f=>f[0]===S.farbe)||[0,"#f6f6f2"])[1];
+    vase(c,hex,ruhig?0:(t-t0)/2600,ruhig?1:Math.min(1,.35+(t-t0)/1600));
+    if(!ruhig)lauf=requestAnimationFrame(bild);
+  };bild(t0);
+}
+function farbenBauen(){
+  FARBEN.forEach(([n,h])=>{const b=document.createElement("button"),i=document.createElement("i");i.style.background=h;b.append(i);b.setAttribute("aria-label",n);b.dataset.f=n;b.onclick=()=>{S.farbe=n;farbenZeigen();pruefen();if(ruhig)vasen()};$("farben").append(b)});
+}
+function farbenZeigen(){document.querySelectorAll("#farben button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===S.farbe))}
+
+/* Bilder */
+function laden(datei){return new Promise((ok,nein)=>{
+  const u=URL.createObjectURL(datei),i=new Image;
+  i.onload=()=>{const k=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({img:c,url:c.toDataURL("image/jpeg",.85),box:[.2,.2,.8,.8]})};
+  i.onerror=()=>{URL.revokeObjectURL(u);nein()};i.src=u})}
+$("datei").onchange=async e=>{
+  const l=[...e.target.files];e.target.value="";let m="";
+  for(const d of l){if(fotos.length>=4){m="Mehr als 4 Bilder gehen nicht. Entferne zuerst eins.";break}
+    try{fotos.push(await laden(d))}catch(x){m="Ein Bild liess sich nicht öffnen. Nimm JPG oder PNG, oder mach einen Screenshot davon."}}
+  $("bildMeldung").textContent=m;fotosZeigen();pruefen();
+};
+function fotosZeigen(){
+  $("fotos").textContent="";
+  fotos.forEach((f,k)=>{const d=document.createElement("div"),i=new Image,b=document.createElement("button");i.src=f.url;i.alt="Bild "+(k+1);b.textContent="×";b.setAttribute("aria-label","Bild "+(k+1)+" entfernen");b.onclick=()=>{fotos.splice(k,1);S.mess=0;fotosZeigen();pruefen()};d.append(i,b);$("fotos").append(d)});
+}
+function wahlZeigen(){
+  const w=$("wahl");w.textContent="";w.hidden=fotos.length<2;
+  fotos.forEach((f,k)=>{const b=document.createElement("button"),i=new Image;i.src=f.url;i.alt="Auf Bild "+(k+1)+" messen";b.setAttribute("aria-pressed",k===S.mess);b.append(i);b.onclick=()=>{S.mess=k;wahlZeigen();messen()};w.append(b)});
+}
+
+/* Lineal */
+function teilung(L,px){ // Abstand der beschrifteten Striche in cm
+  for(let e=-1;e<4;e++)for(const m of[1,2,5]){const s=m*10**e;if(s/L*px>=38)return s}
+  return L;
+}
+function lineal(g,x,y,len,L,quer,s){ // s = Dicke
+  g.save();g.translate(x,y);if(!quer){g.rotate(-Math.PI/2)}
+  g.fillStyle="#c8f7a1";g.fillRect(0,0,len,s);g.strokeStyle=g.fillStyle="#c10f24";g.lineWidth=Math.max(1,s/18);
+  g.strokeRect(0,0,len,s);
+  if(L){
+    const st=teilung(L,len*24/s),k=st/10/L*len>=4?10:5,n=Math.floor(L/st*k+1e-6);
+    g.font=`800 ${Math.round(s*.46)}px Onest,sans-serif`;g.textBaseline="alphabetic";
+    g.beginPath();
+    for(let i=0;i<=n;i++){const p=i*st/k/L*len,h=i%k===0?.5:i%(k/2)===0?.36:.22;g.moveTo(p,0);g.lineTo(p,s*h);
+      if(i%k===0&&i){const t=cm(i/k*st),w=g.measureText(t).width;if(p+w/2<len-1)g.fillText(t,p-w/2,s*.93)}}
+    g.stroke();
+  }
+  g.restore();
+}
+function schild(g,t,x,y,s){g.font=`800 ${Math.round(s*.62)}px Onest,sans-serif`;const w=g.measureText(t).width+s*.6;g.fillStyle="#c10f24";g.fillRect(x-w/2,y-s/2,w,s);g.fillStyle="#c8f7a1";g.textBaseline="middle";g.fillText(t,x-w/2+s*.3,y+s*.03);g.textBaseline="alphabetic"}
+function messbild(g,f,x,y,w,h,s,griffe){
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+  g.drawImage(f.img,x,y,w,h);
+  const [a,b,c,d]=f.box,X=x+a*w,Y=y+b*h,W=(c-a)*w,H=(d-b)*h,B=zahl(S.b),Hc=zahl(S.h);
+  g.strokeStyle="#c10f24";g.lineWidth=s/9;g.setLineDash([s/3,s/4]);g.strokeRect(X,Y,W,H);g.setLineDash([]);
+  lineal(g,X,Math.min(Y+H,y+h-s),W,B,true,s);
+  lineal(g,Math.max(X-s,x),Y+H,H,Hc,false,s);
+  schild(g,B?cm(B)+" cm":"Breite?",X+W/2,Math.max(Y,y+s*.6),s);
+  schild(g,Hc?cm(Hc)+" cm":"Höhe?",Math.min(X+W,x+w-s*1.8),Y+H/2,s);
+  if(griffe)[[X,Y],[X+W,Y+H]].forEach(([p,q])=>{g.beginPath();g.arc(p,q,13,0,7);g.fillStyle="#c10f24";g.fill();g.lineWidth=4;g.strokeStyle="#e8fdd6";g.stroke()});
+  g.restore();
+}
+let lage=null;
+function messen(){
+  const f=fotos[S.mess];if(!f||jetzt!=="masse")return;
+  const c=$("mess"),cw=c.clientWidth,r=f.img.height/f.img.width,ch=Math.min(cw*r,Math.max(240,innerHeight*.38)),w=ch/r,d=Math.min(devicePixelRatio||1,2);
+  c.style.height=ch+"px";c.width=cw*d;c.height=ch*d;const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);
+  lage={x:(cw-w)/2,w,h:ch};messbild(g,f,lage.x,0,w,ch,24,true);
+}
+let zieh=-1;
+const punkt=e=>{const r=$("mess").getBoundingClientRect();return[(e.clientX-r.left-lage.x)/lage.w,(e.clientY-r.top)/lage.h]};
+$("mess").onpointerdown=e=>{if(!lage)return;const [x,y]=punkt(e),b=fotos[S.mess].box,q=(i)=>((x-b[i])*lage.w)**2+((y-b[i+1])*lage.h)**2;zieh=q(0)<q(2)?0:2;$("mess").setPointerCapture(e.pointerId);bewegen(e)};
+function bewegen(e){if(zieh<0)return;const b=fotos[S.mess].box,p=punkt(e),mi=[60/lage.w,60/lage.h];
+  for(const k of[0,1]){const v=Math.max(0,Math.min(1,p[k]));b[zieh+k]=zieh?Math.min(1,Math.max(v,b[k]+mi[k])):Math.max(0,Math.min(v,b[2+k]-mi[k]))}messen()}
+$("mess").onpointermove=bewegen;$("mess").onpointerup=$("mess").onpointercancel=()=>zieh=-1;
+addEventListener("resize",()=>{if(jetzt==="masse")messen()});
+
+/* Felder */
+[["mb","b"],["mh","h"],["mt","t"],["text","text"],["anzahl","anzahl"]].forEach(([i,k])=>$(i).addEventListener("input",e=>{S[k]=e.target.value;felder();messen();pruefen()}));
+function felder(){
+  $("zeichen").textContent=S.text.length+" von 400 Zeichen";
+  const falsch=[S.b,S.h,S.t].some(v=>v.trim()&&!zahl(v));
+  $("massMeldung").textContent=falsch?"Bitte nur Zahlen in cm eintragen, z.B. 12,5.":Math.max(zahl(S.b),zahl(S.h),zahl(S.t))>25?"Das ist gross. Es wird wahrscheinlich in mehreren Teilen gedruckt.":"";
+}
+
+/* Auftragskarte */
+const stueck=()=>Math.max(1,parseInt(S.anzahl)||1);
+function umbruch(g,t,w){const z=[];t.trim().split(/\n/).forEach(a=>{let l="";a.split(/\s+/).forEach(o=>{while(g.measureText(o).width>w){let n=o.length;while(g.measureText(o.slice(0,n)).width>w)n--;if(l){z.push(l);l=""}z.push(o.slice(0,n));o=o.slice(n)}const p=l?l+" "+o:o;if(g.measureText(p).width>w){z.push(l);l=o}else l=p});z.push(l)});return z}
+async function karteBauen(){
+  $("bildKopieren").textContent="Bild kopieren";$("bildKopieren").disabled=true;$("kopMeldung").textContent="";
+  try{await Promise.all([document.fonts.load('900 60px Anybody'),document.fonts.load('800 30px Onest'),document.fonts.load('400 30px Onest')])}catch(e){}
+  const m=modell(),W=1080,P=48,I=W-2*P,c=document.createElement("canvas"),g=c.getContext("2d");
+  let bild=null;
+  if(m){bild=new Image;bild.src=m.bild;try{await bild.decode()}catch(e){bild=null}}
+  const f=m?null:fotos[S.mess]||fotos[0],q=f?f.img:bild;
+  let bh=0,bw=0;if(q){const r=(q.naturalHeight||q.height)/(q.naturalWidth||q.width);bh=Math.min(I*r,820);bw=bh/r}
+  const rest=m?[]:fotos.filter(x=>x!==f),rh=rest.length?300:0,mz=m?0:190;
+  g.font="600 42px Onest,sans-serif";const zeilen=S.text.trim()?umbruch(g,S.text,I-56):[];
+  c.width=W;c.height=Math.round(150+bh+(rh?rh+16:0)+(m?100:0)+(mz?mz+16:0)+16+150+(zeilen.length?16+92+zeilen.length*56+20:0)+P);
+  g.fillStyle="#c8f7a1";g.fillRect(0,0,W,c.height);
+  g.fillStyle="#c10f24";g.fillRect(0,0,W,118);g.fillStyle="#c8f7a1";
+  try{g.fontStretch="ultra-expanded"}catch(e){}
+  g.font="900 62px Anybody,sans-serif";g.fillText("BAMBULE",P,80);
+  try{g.fontStretch="normal"}catch(e){}
+  g.font="800 32px Onest,sans-serif";const k=m?"Shop":"Eigendesign";g.fillText(k,W-P-g.measureText(k).width,72);
+  let y=150;
+  if(q){g.fillStyle="#e8fdd6";g.fillRect(P,y,I,bh);const x=P+(I-bw)/2;if(f)messbild(g,f,x,y,bw,bh,48,false);else g.drawImage(q,x,y,bw,bh);y+=bh}
+  const kasten=(x,y,w,h,t)=>{g.fillStyle="#e8fdd6";g.fillRect(x,y,w,h);g.fillStyle="#c10f24";g.font="600 32px Onest,sans-serif";g.fillText(t,x+28,y+52)};
+  if(rh){y+=16;rest.forEach((r,i)=>{const w=(I-32)/3,x=P+i*(w+16),k=Math.min(w/r.img.width,rh/r.img.height),a=r.img.width*k,b=r.img.height*k;g.fillStyle="#e8fdd6";g.fillRect(x,y,w,rh);g.drawImage(r.img,x+(w-a)/2,y+(rh-b)/2,a,b)});y+=rh}
+  if(m){g.fillStyle="#c10f24";g.font="800 56px Onest,sans-serif";g.fillText(m.name+(m.preis?" · "+m.preis:""),P,y+72,I);y+=100}
+  if(mz){y+=16;const w=(I-32)/3;[["Breite",S.b],["Höhe",S.h],["Tiefe",S.t]].forEach(([t,v],i)=>{const x=P+i*(w+16);kasten(x,y,w,mz,t);g.font="800 76px Onest,sans-serif";g.fillText(zahl(v)?cm(zahl(v))+" cm":"offen",x+28,y+146,w-56)});y+=mz}
+  y+=16;const w2=(I-16)/2,fa=FARBEN.find(x=>x[0]===S.farbe);
+  kasten(P,y,w2,150,"Farbe");g.font="800 48px Onest,sans-serif";g.fillText(fa[0],P+28,y+116,w2-180);
+  g.beginPath();g.arc(P+w2-80,y+75,48,0,7);g.fillStyle=fa[1];g.fill();g.lineWidth=3;g.strokeStyle="#c10f24";g.stroke();
+  kasten(P+w2+16,y,w2,150,"Anzahl");g.font="800 48px Onest,sans-serif";g.fillText(stueck()+" Stück",P+w2+44,y+116,w2-56);y+=150;
+  if(zeilen.length){y+=16;kasten(P,y,I,92+zeilen.length*56+20,"Beschreibung");g.font="600 42px Onest,sans-serif";zeilen.forEach((z,i)=>g.fillText(z,P+28,y+112+i*56))}
+  $("karte").src=c.toDataURL("image/jpeg",.92);
+  kartenBlob=await new Promise(r=>c.toBlob(r,"image/png"));$("bildKopieren").disabled=false;
+}
+let kartenBlob=null;
+$("bildKopieren").onclick=async()=>{
+  try{
+    await navigator.clipboard.write([new ClipboardItem({"image/png":kartenBlob})]);
+    $("bildKopieren").textContent="Bild ist kopiert ✓";$("kopMeldung").textContent="";
+  }catch(e){$("kopMeldung").textContent="Dein Handy lässt den Knopf hier nicht zu. Halte das Bild oben gedrückt und wähle «Kopieren», oder mach einen Screenshot."}
+};
+
+/* Start */
+function logoPassen(){const h=document.querySelector("#start h1");h.style.fontSize="";if(!h.clientWidth)return;const r=document.createRange();r.selectNodeContents(h);const b=r.getBoundingClientRect().width,p=h.clientWidth-32;if(b>0)h.style.fontSize=Math.min(170,parseFloat(getComputedStyle(h).fontSize)*p/b)+"px"}
+document.fonts?.ready.then(logoPassen);addEventListener("resize",logoPassen);
+function los(d){
+  if(d&&d.S)S={...S,...d.S};if(!FARBEN.some(f=>f[0]===S.farbe))S.farbe=null;
+  (d&&d.F||[]).forEach(x=>{const i=new Image;i.onload=()=>{const c=document.createElement("canvas");c.width=i.width;c.height=i.height;c.getContext("2d").drawImage(i,0,0);fotos.push({img:c,url:x.u,box:x.b});if(fotos.length===d.F.length){fotosZeigen();zeig()}};i.src=x.u});
+  [["mb","b"],["mh","h"],["mt","t"],["text","text"],["anzahl","anzahl"]].forEach(([i,k])=>$(i).value=S[k]);
+  felder();zeig();
+}
+shopBauen();farbenBauen();farbenZeigen();
+los();
+</script>
+</body>
+</html>
